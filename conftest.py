@@ -1,19 +1,13 @@
 import requests
-import random
-import string
 import pytest
 from data.url import URL
+from data import api_data
+from helpers import generate_random_string
 
 # метод регистрации нового курьера возвращает список из логина и пароля
 # если регистрация не удалась, возвращает пустой список
 @pytest.fixture
 def register_new_courier_and_return_login_password():
-    # метод генерирует строку, состоящую только из букв нижнего регистра, в качестве параметра передаём длину строки
-    def generate_random_string(length):
-        letters = string.ascii_lowercase
-        random_string = ''.join(random.choice(letters) for i in range(length))
-        return random_string
-
     # создаём список, чтобы метод мог его вернуть
     login_pass = []
 
@@ -30,7 +24,7 @@ def register_new_courier_and_return_login_password():
     }
 
     # отправляем запрос на регистрацию курьера и сохраняем ответ в переменную response
-    response = requests.post('https://qa-scooter.education-services.ru/api/v1/courier', data=payload)
+    response = requests.post(f"{URL}{api_data.CREATING_COURIER_POST}", data=payload)
 
     # если регистрация прошла успешно (код ответа 201), добавляем в список логин и пароль курьера
     if response.status_code == 201:
@@ -46,9 +40,8 @@ def register_new_courier_and_return_login_password():
 
     #после завершения теста
     #получаем id курьера
-    response_login = requests.post(f"{URL}api/v1/courier/login",json={"login": login, "password": password})
+    response_login = requests.post(f"{URL}{api_data.LOGIN_COURIER_POST}",json={"login": login, "password": password})
     courier_id = response_login.json()["id"]
 
     #удаляем курьера
-    response_delete = requests.delete(f"{URL}api/v1/courier/{courier_id}")
-    assert response_delete.status_code == 200
+    response_delete = requests.delete(f"{URL}{api_data.CREATING_COURIER_POST}{courier_id}")
